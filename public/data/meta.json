@@ -1,0 +1,27 @@
+{
+  "sourceUrl": "https://tr.wikipedia.org/wiki/Kategori:Ankara_ili_merkezli_kamu_kurumlar%C4%B1",
+  "generatedAt": "2026-12-08T20:43:03Z",
+  "totalCount": 102,
+  "activeCount": 96,
+  "defunctCount": 6,
+  "withWebsiteCount": 93,
+  "withLogoCount": 95,
+  "withCoordinatesCount": 70,
+  "categories": {
+    "Diğer Kamu Kurumu": 50,
+    "Başkanlık": 15,
+    "Araştırma ve Bilim Kurumu": 14,
+    "Genel Müdürlük": 13,
+    "Kurul / Üst Kurul": 10
+  },
+  "districts": {
+    "Çankaya": 40,
+    "Çubuk": 11,
+    "Yenimahalle": 5,
+    "Altındağ": 4,
+    "Etimesgut": 2,
+    "Gölbaşı": 2,
+    "Keçiören": 1,
+    "Şereflikoçhisar": 1
+  }
+}

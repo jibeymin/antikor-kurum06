@@ -1,0 +1,29 @@
+# Node.js / Next.js
+node_modules/
+.next/
+out/
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+.vercel/
+.env
+.env*.local
+
+# Python / Bot
+bot/.venv/
+bot/venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Android / Gradle
+android-sample/.gradle/
+android-sample/build/
+*.iml
+.idea/
+local.properties
+
+# OS
+.DS_Store
+Thumbs.db
