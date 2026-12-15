@@ -1,7 +1,7 @@
 {
   "meta": {
     "sourceUrl": "https://tr.wikipedia.org/wiki/Kategori:Ankara_ili_merkezli_kamu_kurumlar%C4%B1",
-    "generatedAt": "2026-12-08T20:43:03Z",
+    "generatedAt": "2026-12-15T00:27:12Z",
     "totalCount": 102,
     "categoryCount": 5
   },
@@ -1990,7 +1990,7 @@
       ],
       "wikipediaUrl": "https://tr.wikipedia.org/wiki/Hazine_M%C3%BCste%C5%9Farl%C4%B1%C4%9F%C4%B1",
       "website": "http://www.hazine.gov.tr/",
-      "founded": "13 Aralık 1983 (42 yıl önce ) ( 1983-12-13 )",
+      "founded": "13 Aralık 1983 (43 yıl önce ) ( 1983-12-13 )",
       "dissolved": "10 Temmuz 2018 (8 yıl önce ) ( 2018-07-10 )",
       "leader": null,
       "parentInstitution": null,
@@ -2003,18 +2003,18 @@
         "city": "Ankara",
         "district": "Çankaya",
         "address": "İnönü Bulvarı, No: 36 06510 Emek, Ankara",
-        "lat": 39.9147521,
-        "lng": 32.8229286,
+        "lat": 39.9154979,
+        "lng": 32.8265893,
         "coordinateSource": "nominatim",
-        "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=39.9147521,32.8229286",
-        "openStreetMapUrl": "https://www.openstreetmap.org/?mlat=39.9147521&mlon=32.8229286#map=16/39.9147521/32.8229286"
+        "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=39.9154979,32.8265893",
+        "openStreetMapUrl": "https://www.openstreetmap.org/?mlat=39.9154979&mlon=32.8265893#map=16/39.9154979/32.8265893"
       },
       "wikipediaCategories": [
         "2018'de Türkiye'de feshedilmiş oluşumlar",
         "Ankara ili merkezli kamu kurumları"
       ],
       "infoboxRaw": {
-        "kuruluş tarihi": "13 Aralık 1983 (42 yıl önce ) ( 1983-12-13 )",
+        "kuruluş tarihi": "13 Aralık 1983 (43 yıl önce ) ( 1983-12-13 )",
         "kapanış tarihi": "10 Temmuz 2018 (8 yıl önce ) ( 2018-07-10 )",
         "sonraki kurum": "Türkiye Cumhuriyeti Hazine ve Maliye Bakanlığı",
         "türü": "Maliye kurumu",
@@ -2755,11 +2755,11 @@
         "city": "Ankara",
         "district": "Keçiören",
         "address": "Kütükçü Alibey Caddesi No:4 06120 Kalaba / Keçiören / Ankara",
-        "lat": 39.9656438,
-        "lng": 32.8620829,
+        "lat": 39.9690727,
+        "lng": 32.8608726,
         "coordinateSource": "nominatim",
-        "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=39.9656438,32.8620829",
-        "openStreetMapUrl": "https://www.openstreetmap.org/?mlat=39.9656438&mlon=32.8620829#map=16/39.9656438/32.8620829"
+        "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=39.9690727,32.8608726",
+        "openStreetMapUrl": "https://www.openstreetmap.org/?mlat=39.9690727&mlon=32.8608726#map=16/39.9690727/32.8608726"
       },
       "wikipediaCategories": [
         "Meteoroloji Genel Müdürlüğü",
@@ -3512,11 +3512,11 @@
         "city": "Ankara",
         "district": "Çankaya",
         "address": "Ankara",
-        "lat": 39.8996584,
-        "lng": 32.8533585,
+        "lat": 39.9086434,
+        "lng": 32.8139622,
         "coordinateSource": "nominatim",
-        "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=39.8996584,32.8533585",
-        "openStreetMapUrl": "https://www.openstreetmap.org/?mlat=39.8996584&mlon=32.8533585#map=16/39.8996584/32.8533585"
+        "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=39.9086434,32.8139622",
+        "openStreetMapUrl": "https://www.openstreetmap.org/?mlat=39.9086434&mlon=32.8139622#map=16/39.9086434/32.8139622"
       },
       "wikipediaCategories": [
         "PTT",
@@ -4021,11 +4021,11 @@
         "city": "Ankara",
         "district": "Çankaya",
         "address": "Turan Güneş Bulvarı No:68 Çankaya / Ankara",
-        "lat": 39.8761214,
-        "lng": 32.863749,
+        "lat": 39.8510126,
+        "lng": 32.8473061,
         "coordinateSource": "nominatim",
-        "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=39.8761214,32.863749",
-        "openStreetMapUrl": "https://www.openstreetmap.org/?mlat=39.8761214&mlon=32.863749#map=16/39.8761214/32.863749"
+        "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=39.8510126,32.8473061",
+        "openStreetMapUrl": "https://www.openstreetmap.org/?mlat=39.8510126&mlon=32.8473061#map=16/39.8510126/32.8473061"
       },
       "wikipediaCategories": [
         "2007'de Türkiye'de kurulan oluşumlar",
@@ -4906,7 +4906,7 @@
       ],
       "wikipediaUrl": "https://tr.wikipedia.org/wiki/T%C3%BCrk_Hava_Kurumu",
       "website": "https://www.thk.org.tr/",
-      "founded": "16 Şubat 1925 ( 1925-02-16 ) (101 yıl, 295 gün önce) [ 1 ]",
+      "founded": "16 Şubat 1925 ( 1925-02-16 ) (101 yıl, 301 gün önce) [ 1 ]",
       "dissolved": null,
       "leader": "Prof.Dr.Akın ÜNAL",
       "parentInstitution": null,
@@ -4931,7 +4931,7 @@
         "Türkiye merkezli hava aracı imalatçıları"
       ],
       "infoboxRaw": {
-        "kuruluş": "16 Şubat 1925 ( 1925-02-16 ) (101 yıl, 295 gün önce) [ 1 ]",
+        "kuruluş": "16 Şubat 1925 ( 1925-02-16 ) (101 yıl, 301 gün önce) [ 1 ]",
         "kurucu": "Cevat Abbas Gürer",
         "tür": "Havacılık",
         "merkez": "Altındağ , Ankara , Türkiye",
@@ -5347,7 +5347,7 @@
       "location": {
         "city": "Ankara",
         "district": "Altındağ",
-        "address": "Türk Tarih Kurumu, Türkocağı Sokağı, Ankara İl Sağlık Müdürlüğü Numune Yerleşkesi, Hamamönü, Hacettepe Mahallesi, Altındağ, Ankara, İç Anadolu Bölgesi, 06230, Türkiye",
+        "address": "Türk Tarih Kurumu, Türkocağı Sokağı, Hamamönü, Hacettepe Mahallesi, Altındağ, Ankara, İç Anadolu Bölgesi, 06230, Türkiye",
         "lat": 39.9311471,
         "lng": 32.8560218,
         "coordinateSource": "nominatim",
@@ -6799,7 +6799,7 @@
       ],
       "wikipediaUrl": "https://tr.wikipedia.org/wiki/T%C3%BCrkiye_Uzay_Ajans%C4%B1",
       "website": "http://tua.gov.tr/",
-      "founded": "13 Aralık 2018 (7 yıl önce ) ( 2018-12-13 )",
+      "founded": "13 Aralık 2018 (8 yıl önce ) ( 2018-12-13 )",
       "dissolved": null,
       "leader": "Yusuf Kıraç",
       "parentInstitution": "Türkiye Cumhuriyeti Cumhurbaşkanlığı",
@@ -6830,7 +6830,7 @@
         "Uzay ajansları"
       ],
       "infoboxRaw": {
-        "kuruluş tarihi": "13 Aralık 2018 (7 yıl önce ) ( 2018-12-13 )",
+        "kuruluş tarihi": "13 Aralık 2018 (8 yıl önce ) ( 2018-12-13 )",
         "türü": "Uzay ajansı",
         "bağlılığı": "Türkiye Cumhuriyeti Cumhurbaşkanlığı",
         "üst kuruluş": "Türkiye Cumhuriyeti Sanayi ve Teknoloji Bakanlığı",
@@ -7758,7 +7758,7 @@
       "logoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Building_of_Turkish_Supreme_Electoral_Council.jpg/960px-Building_of_Turkish_Supreme_Electoral_Council.jpg?utm_source=tr.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
       "images": [
         "https://thumb.wikimedia.org/wikipedia/tr/thumb/7/74/YSK_logo.png/250px-YSK_logo.png?utm_source=tr.wikipedia.org&utm_campaign=parser&utm_content=thumbnail",
-        "https://maps.wikimedia.org/img/osm-intl,12,a,a,270x200.png?lang=tr&domain=tr.wikipedia.org&title=Y%C3%BCksek_Se%C3%A7im_Kurulu&revid=37236871&groups=_35933ca969ff3fbd8762fdd1886a2b83808fd5f7&parser=legacy",
+        "https://maps.wikimedia.org/img/osm-intl,12,a,a,270x200.png?lang=tr&domain=tr.wikipedia.org&title=Y%C3%BCksek_Se%C3%A7im_Kurulu&revid=38796662&groups=_35933ca969ff3fbd8762fdd1886a2b83808fd5f7&parser=legacy",
         "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Building_of_Turkish_Supreme_Electoral_Council.jpg/250px-Building_of_Turkish_Supreme_Electoral_Council.jpg?utm_source=tr.wikipedia.org&utm_campaign=parser&utm_content=thumbnail",
         "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Wikisource-logo.svg/40px-Wikisource-logo.svg.png?utm_source=tr.wikipedia.org&utm_campaign=parser&utm_content=thumbnail"
       ],
@@ -8003,7 +8003,7 @@
       ],
       "wikipediaUrl": "https://tr.wikipedia.org/wiki/%C3%87ocuk_Hizmetleri_Genel_M%C3%BCd%C3%BCrl%C3%BC%C4%9F%C3%BC",
       "website": "https://www.aile.gov.tr/chgm",
-      "founded": "1921 (105 yıl önce ) ( 1921 )",
+      "founded": "1921 (104 yıl önce ) ( 1921 )",
       "dissolved": null,
       "leader": "Ayşegül Yıldırım Kara [ 1 ] , Genel Müdür",
       "parentInstitution": "Türkiye Cumhuriyeti Aile ve Sosyal Hizmetler Bakanlığı",
@@ -8029,7 +8029,7 @@
         "Çocuk Hizmetleri Genel Müdürlüğü"
       ],
       "infoboxRaw": {
-        "kuruluş tarihi": "1921 (105 yıl önce ) ( 1921 )",
+        "kuruluş tarihi": "1921 (104 yıl önce ) ( 1921 )",
         "önceki kurum": "Çocuk Esirgeme Kurumu",
         "türü": "Çocuk hizmetleri",
         "bağlılığı": "Türkiye Cumhuriyeti Aile ve Sosyal Hizmetler Bakanlığı",
