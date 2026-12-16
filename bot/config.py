@@ -55,3 +55,11 @@ ANKARA_DISTRICTS = (
     "Şereflikoçhisar",
     "Yenimahalle",
 )
+
+# Adiyaman Valiligi (Hizmet Birimleri) configuration
+ADIYAMAN_BASE_URL = "https://www.adiyaman.gov.tr"
+ADIYAMAN_SOURCE_URL = f"{ADIYAMAN_BASE_URL}/hizmet-birimleri"
+ADIYAMAN_KURUMLAR_OUTPUT_PATH = OUTPUT_DIR / "adiyaman-kurumlar.json"
+ADIYAMAN_META_OUTPUT_PATH = OUTPUT_DIR / "adiyaman-meta.json"
+ADIYAMAN_DELAY_SECONDS = 0.25
+ADIYAMAN_ID_OFFSET = 20_000_000

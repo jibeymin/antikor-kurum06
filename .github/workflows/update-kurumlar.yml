@@ -29,18 +29,22 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r bot/requirements.txt
 
-      - name: Wikipedia Botunu Calistir
+      - name: Wikipedia Botunu Calistir (Ankara)
         run: |
           python -m bot.main
+
+      - name: Adiyaman Valiligi Botunu Calistir (Adiyaman)
+        run: |
+          python -m bot.adiyaman_main
 
       - name: Degisiklik Varsa Main Dalina Commit Et
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/data/kurumlar.json public/data/meta.json
+          git add public/data/kurumlar.json public/data/meta.json public/data/adiyaman-kurumlar.json public/data/adiyaman-meta.json
           if git diff --staged --quiet; then
             echo "Veride degisiklik yok."
           else
-            git commit -m "data: wikipedia kurum ve konum verileri guncellendi"
+            git commit -m "data: ankara ve adiyaman kurum verileri guncellendi"
             git push origin main
           fi

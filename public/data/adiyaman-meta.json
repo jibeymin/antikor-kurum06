@@ -1,0 +1,19 @@
+{
+  "sourceUrl": "https://www.adiyaman.gov.tr/hizmet-birimleri",
+  "generatedAt": "2026-12-16T00:14:41Z",
+  "totalCount": 20,
+  "activeCount": 20,
+  "defunctCount": 0,
+  "withWebsiteCount": 20,
+  "withLogoCount": 17,
+  "withCoordinatesCount": 7,
+  "categories": {
+    "İl Müdürlüğü": 17,
+    "Defterdarlık": 1,
+    "Komutanlık": 1,
+    "İl Müftülüğü": 1
+  },
+  "districts": {
+    "Merkez": 20
+  }
+}

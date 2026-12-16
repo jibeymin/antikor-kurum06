@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from collections import Counter
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
 
 from bot.config import (
@@ -15,8 +16,14 @@ from bot.config import (
 )
 
 
-def export_datasets(records: list[dict[str, Any]]) -> None:
-    """Write normalized institution records and summary stats to public/data/."""
+def export_datasets(
+    records: list[dict[str, Any]],
+    *,
+    kurumlar_path: Path = KURUMLAR_OUTPUT_PATH,
+    meta_path: Path = META_OUTPUT_PATH,
+    source_url: str = SOURCE_CATEGORY_URL,
+) -> None:
+    """Write normalized institution records and summary stats to disk."""
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
@@ -35,7 +42,7 @@ def export_datasets(records: list[dict[str, Any]]) -> None:
     active_count = sum(1 for r in sorted_records if r["status"] == "Aktif")
 
     meta = {
-        "sourceUrl": SOURCE_CATEGORY_URL,
+        "sourceUrl": source_url,
         "generatedAt": now_iso,
         "totalCount": len(sorted_records),
         "activeCount": active_count,
@@ -51,7 +58,7 @@ def export_datasets(records: list[dict[str, Any]]) -> None:
 
     payload = {
         "meta": {
-            "sourceUrl": SOURCE_CATEGORY_URL,
+            "sourceUrl": source_url,
             "generatedAt": now_iso,
             "totalCount": len(sorted_records),
             "categoryCount": len(category_counts),
@@ -59,11 +66,11 @@ def export_datasets(records: list[dict[str, Any]]) -> None:
         "kurumlar": sorted_records,
     }
 
-    KURUMLAR_OUTPUT_PATH.write_text(
+    kurumlar_path.write_text(
         json.dumps(payload, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
-    META_OUTPUT_PATH.write_text(
+    meta_path.write_text(
         json.dumps(meta, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
