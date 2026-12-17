@@ -8,17 +8,42 @@ import {
   MapPin,
   ArrowUpRight,
 } from "lucide-react";
+
 import type { Kurum } from "@/types/kurum";
 
 interface KurumCardProps {
   kurum: Kurum;
   onSelect: (kurum: Kurum) => void;
+  showCityBadge?: boolean;
 }
 
-export function KurumCard({ kurum, onSelect }: KurumCardProps) {
+export function KurumCard({
+  kurum,
+  onSelect,
+  showCityBadge = false,
+}: KurumCardProps) {
   const [imageError, setImageError] = useState(false);
 
   const isActive = kurum.status === "Aktif";
+
+  const city = kurum.location?.city?.trim() || "";
+  const district = kurum.location?.district;
+
+  const isAdiyaman = city === "Adıyaman";
+
+  const plateCode =
+    city === "Ankara" ? "06" : city === "Adıyaman" ? "02" : null;
+
+  const locationText = district
+    ? [district, city].filter(Boolean).join(", ")
+    : kurum.location?.address ||
+      (city ? `${city} · İlçe bilgisi yok` : "Konum bilgisi bulunamadı.");
+
+  const sourceLabel = isAdiyaman ? "Valilik" : "Wiki";
+
+  const sourceTitle = isAdiyaman
+    ? "Adıyaman Valiliği resmî kaynak sayfası"
+    : "Wikipedia sayfası";
 
   return (
     <article
@@ -33,7 +58,8 @@ export function KurumCard({ kurum, onSelect }: KurumCardProps) {
       "
     >
       <div>
-        {/* Kurum logosu ve başlığı */}
+        {/* KURUM LOGOSU VE BAŞLIĞI */}
+
         <div className="flex items-start gap-3.5">
           {kurum.logoUrl && !imageError ? (
             <img
@@ -63,6 +89,8 @@ export function KurumCard({ kurum, onSelect }: KurumCardProps) {
 
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-1.5">
+              {/* KISALTMA */}
+
               {kurum.shortName && (
                 <span
                   className="
@@ -77,6 +105,8 @@ export function KurumCard({ kurum, onSelect }: KurumCardProps) {
                 </span>
               )}
 
+              {/* KATEGORİ */}
+
               <span
                 className="
                   rounded-md
@@ -88,6 +118,35 @@ export function KurumCard({ kurum, onSelect }: KurumCardProps) {
               >
                 {kurum.category}
               </span>
+
+              {/* İL ROZETİ */}
+
+              {showCityBadge && city && (
+                <span
+                  className="
+                    inline-flex items-center gap-1.5
+                    rounded-md border
+                    border-[var(--border-color)]
+                    bg-[var(--bg-secondary)]
+                    px-2 py-1 text-[11px]
+                    font-medium
+                    text-[var(--text-secondary)]
+                  "
+                >
+                  {plateCode && (
+                    <span
+                      className="
+                        font-bold tabular-nums
+                        text-[var(--text-primary)]
+                      "
+                    >
+                      {plateCode}
+                    </span>
+                  )}
+
+                  {city}
+                </span>
+              )}
             </div>
 
             <h2
@@ -103,7 +162,8 @@ export function KurumCard({ kurum, onSelect }: KurumCardProps) {
           </div>
         </div>
 
-        {/* Kurum açıklaması */}
+        {/* KURUM AÇIKLAMASI */}
+
         <p
           className="
             mt-4 line-clamp-3
@@ -114,7 +174,8 @@ export function KurumCard({ kurum, onSelect }: KurumCardProps) {
           {kurum.summary || "Kurum açıklaması bulunamadı."}
         </p>
 
-        {/* Konum bilgisi */}
+        {/* DİNAMİK KONUM BİLGİSİ */}
+
         <div
           className="
             mt-4 flex items-center gap-2
@@ -123,15 +184,14 @@ export function KurumCard({ kurum, onSelect }: KurumCardProps) {
         >
           <MapPin className="h-4 w-4 shrink-0" />
 
-          <span className="truncate">
-            {kurum.location?.district
-              ? `${kurum.location.district}, Ankara`
-              : kurum.location?.address || "Ankara · İlçe bilgisi yok"}
+          <span title={locationText} className="truncate">
+            {locationText}
           </span>
         </div>
       </div>
 
-      {/* Kart alt bölümü */}
+      {/* KART ALT BÖLÜMÜ */}
+
       <div className="mt-5">
         <div
           className="
@@ -141,7 +201,8 @@ export function KurumCard({ kurum, onSelect }: KurumCardProps) {
             pt-4
           "
         >
-          {/* Durum rozeti */}
+          {/* DURUM ROZETİ */}
+
           <span
             className={`
               inline-flex items-center gap-1.5
@@ -164,10 +225,11 @@ export function KurumCard({ kurum, onSelect }: KurumCardProps) {
             {kurum.status}
           </span>
 
-          {/* Harici bağlantılar */}
+          {/* HARİCİ BAĞLANTILAR */}
+
           <div
             className="
-              flex items-center gap-3
+              flex flex-wrap items-center gap-3
               text-xs text-[var(--text-muted)]
             "
           >
@@ -192,7 +254,7 @@ export function KurumCard({ kurum, onSelect }: KurumCardProps) {
                 href={kurum.website}
                 target="_blank"
                 rel="noopener noreferrer"
-                title="Resmi web sitesi"
+                title="Resmî web sitesi"
                 className="
                   inline-flex items-center gap-1
                   hover:text-[var(--text-primary)]
@@ -208,20 +270,21 @@ export function KurumCard({ kurum, onSelect }: KurumCardProps) {
                 href={kurum.wikipediaUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                title="Wikipedia sayfası"
+                title={sourceTitle}
                 className="
                   inline-flex items-center gap-1
                   hover:text-[var(--text-primary)]
                 "
               >
                 <ExternalLink className="h-3.5 w-3.5" />
-                Wiki
+                {sourceLabel}
               </a>
             )}
           </div>
         </div>
 
-        {/* Detay butonu */}
+        {/* DETAY BUTONU */}
+
         <button
           type="button"
           onClick={() => onSelect(kurum)}

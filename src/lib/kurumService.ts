@@ -1,8 +1,22 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { Kurum, KurumDataset } from "@/types/kurum";
+import type { CityFilter, Kurum, KurumDataset } from "@/types/kurum";
 
-const DATA_PATH = path.join(process.cwd(), "public", "data", "kurumlar.json");
+export type { CityFilter } from "@/types/kurum";
+
+const ANKARA_DATA_PATH = path.join(
+  process.cwd(),
+  "public",
+  "data",
+  "kurumlar.json",
+);
+
+const ADIYAMAN_DATA_PATH = path.join(
+  process.cwd(),
+  "public",
+  "data",
+  "adiyaman-kurumlar.json",
+);
 
 function getEmptyDataset(): KurumDataset {
   return {
@@ -16,18 +30,76 @@ function getEmptyDataset(): KurumDataset {
   };
 }
 
-export function getKurumDataset(): KurumDataset {
-  if (!fs.existsSync(DATA_PATH)) {
+function readDataset(filePath: string): KurumDataset {
+  if (!fs.existsSync(filePath)) {
     return getEmptyDataset();
   }
 
-  const raw = fs.readFileSync(DATA_PATH, "utf-8").trim();
+  const raw = fs
+    .readFileSync(filePath, "utf-8")
+    .replace(/^\uFEFF/, "")
+    .trim();
 
   if (!raw) {
     return getEmptyDataset();
   }
 
   return JSON.parse(raw) as KurumDataset;
+}
+
+export function isCityFilter(value: string): value is CityFilter {
+  return value === "ankara" || value === "adiyaman" || value === "all";
+}
+
+function mergeDatasets(
+  ankara: KurumDataset,
+  adiyaman: KurumDataset,
+): KurumDataset {
+  const kurumlar = [...ankara.kurumlar, ...adiyaman.kurumlar];
+
+  const categories = new Set(kurumlar.map((item) => item.category));
+
+  const generatedAt =
+    [ankara.meta.generatedAt, adiyaman.meta.generatedAt]
+      .filter(Boolean)
+      .sort()
+      .pop() ?? "";
+
+  const sourceUrls = Array.from(
+    new Set([ankara.meta.sourceUrl, adiyaman.meta.sourceUrl].filter(Boolean)),
+  );
+
+  return {
+    meta: {
+      sourceUrl: sourceUrls[0] ?? "",
+      sourceUrls,
+      generatedAt,
+      totalCount: kurumlar.length,
+      categoryCount: categories.size,
+    },
+    kurumlar,
+  };
+}
+
+export function getKurumDataset(city: CityFilter = "ankara"): KurumDataset {
+  switch (city) {
+    case "adiyaman":
+      return readDataset(ADIYAMAN_DATA_PATH);
+
+    case "all":
+      return mergeDatasets(
+        readDataset(ANKARA_DATA_PATH),
+        readDataset(ADIYAMAN_DATA_PATH),
+      );
+
+    case "ankara":
+    default:
+      return readDataset(ANKARA_DATA_PATH);
+  }
+}
+
+function normalizeCity(value: string): string {
+  return value.trim().toLocaleLowerCase("tr-TR").replace(/ı/g, "i");
 }
 
 export function filterKurumlar(
@@ -37,6 +109,7 @@ export function filterKurumlar(
     category?: string;
     status?: string;
     district?: string;
+    city?: string;
     hasCoordinates?: boolean;
   },
 ): Kurum[] {
@@ -45,8 +118,18 @@ export function filterKurumlar(
   const category = params.category?.trim() ?? "";
   const status = params.status?.trim() ?? "";
   const district = params.district?.trim() ?? "";
+  const city = normalizeCity(params.city ?? "");
 
   return kurumlar.filter((item) => {
+    if (
+      city &&
+      city !== "tümü" &&
+      city !== "all" &&
+      normalizeCity(item.location?.city ?? "") !== city
+    ) {
+      return false;
+    }
+
     if (category && category !== "Tümü" && item.category !== category) {
       return false;
     }

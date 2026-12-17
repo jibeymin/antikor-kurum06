@@ -111,7 +111,7 @@ export function KurumFilterBar({
               type="search"
               value={query}
               onChange={(e) => onQueryChange(e.target.value)}
-              placeholder="Kurum, adres veya ilçe ara..."
+              placeholder="Kurum, yönetici, il veya ilçe ara..."
               className="
                 w-full min-h-11 rounded-xl
                 border border-[var(--border-color)]

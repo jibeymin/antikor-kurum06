@@ -1,12 +1,29 @@
 import { Braces } from "lucide-react";
+
 import { BrandLogo } from "./BrandLogo";
 import { ThemeToggle } from "./ThemeToggle";
 
+import type { CityFilter } from "@/types/kurum";
+
 interface NavbarProps {
-  totalCount: number;
+  totalCount: number | null;
+  selectedCity?: CityFilter;
 }
 
-export function Navbar({ totalCount }: NavbarProps) {
+const CITY_TITLES: Record<CityFilter, string> = {
+  ankara: "Ankara Merkezli Resmî Kurumlar",
+  adiyaman: "Adıyaman İl Merkezi Resmî Kurumları",
+  all: "Ankara & Adıyaman Resmî Kurumları",
+};
+
+export function Navbar({ totalCount, selectedCity = "ankara" }: NavbarProps) {
+  const subtitle = CITY_TITLES[selectedCity];
+
+  const apiUrl =
+    selectedCity === "ankara"
+      ? "/api/kurumlar"
+      : `/api/kurumlar?city=${selectedCity}`;
+
   return (
     <header
       className="
@@ -23,7 +40,8 @@ export function Navbar({ totalCount }: NavbarProps) {
           gap-3 px-4 py-4 sm:px-6
         "
       >
-        {/* Marka alanı */}
+        {/* MARKA ALANI */}
+
         <a href="/" className="flex min-w-0 items-center gap-3">
           <BrandLogo />
 
@@ -40,24 +58,33 @@ export function Navbar({ totalCount }: NavbarProps) {
             </h1>
 
             <p
+              title={subtitle}
               className="
                 truncate text-xs
                 text-[var(--text-muted)]
               "
             >
-              Ankara Kamu Kurumları · {totalCount} kayıt
+              {subtitle}
+
+              {totalCount !== null && (
+                <>
+                  {" · "}
+                  {totalCount.toLocaleString("tr-TR")} kayıt
+                </>
+              )}
             </p>
           </div>
         </a>
 
-        {/* Sağ navigasyon alanı */}
+        {/* SAĞ NAVİGASYON ALANI */}
+
         <div className="flex shrink-0 items-center gap-2">
           <a
-            href="/api/kurumlar"
+            href={apiUrl}
             target="_blank"
             rel="noopener noreferrer"
             title="JSON API"
-            aria-label="JSON API bağlantısını aç"
+            aria-label="Seçili ilin JSON API bağlantısını aç"
             className="
               inline-flex min-h-10
               items-center justify-center

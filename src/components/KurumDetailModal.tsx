@@ -17,6 +17,7 @@ import {
   Building2,
   Code2,
   Image as ImageIcon,
+  FileText,
 } from "lucide-react";
 
 import type { Kurum } from "@/types/kurum";
@@ -52,6 +53,38 @@ export function KurumDetailModal({ kurum, onClose }: Props) {
 
   const location = kurum.location;
 
+  const city = location?.city?.trim() || "";
+  const isAdiyaman = city === "Adıyaman";
+
+  const leaderTitle =
+    kurum.infoboxRaw?.["yönetici ünvanı"]?.trim() ||
+    kurum.infoboxRaw?.["yönetici unvanı"]?.trim() ||
+    null;
+
+  const serviceStandardsRaw = kurum.infoboxRaw?.["hizmet standartları"]?.trim();
+
+  let serviceStandardsUrl: string | null = null;
+
+  if (isAdiyaman && serviceStandardsRaw) {
+    try {
+      const url = new URL(serviceStandardsRaw, kurum.wikipediaUrl);
+
+      if (
+        (url.protocol === "https:" || url.protocol === "http:") &&
+        url.pathname.toLowerCase().endsWith(".pdf")
+      ) {
+        serviceStandardsUrl = url.href;
+      }
+    } catch {
+      serviceStandardsUrl = null;
+    }
+  }
+
+  const addressText =
+    location?.address ||
+    [location?.district, city].filter(Boolean).join(", ") ||
+    "Adres bilgisi bulunamadı.";
+
   const infoboxEntries = Object.entries(kurum.infoboxRaw ?? {});
 
   const hasCoordinates = location?.lat != null && location?.lng != null;
@@ -70,6 +103,11 @@ export function KurumDetailModal({ kurum, onClose }: Props) {
     {
       label: "Yönetici",
       value: kurum.leader,
+      icon: User,
+    },
+    {
+      label: "Yönetici Ünvanı",
+      value: leaderTitle,
       icon: User,
     },
     {
@@ -175,7 +213,9 @@ export function KurumDetailModal({ kurum, onClose }: Props) {
 
             <div className="min-w-0">
               <p className="text-xs text-[var(--text-muted)]">
-                {kurum.category} · {kurum.status}
+                {[city, kurum.category, kurum.status]
+                  .filter(Boolean)
+                  .join(" · ")}
               </p>
 
               <h2
@@ -293,10 +333,11 @@ export function KurumDetailModal({ kurum, onClose }: Props) {
 
                   <div>
                     <p className="text-sm font-medium text-[var(--text-primary)]">
-                      {location?.address ||
-                        (location?.district
-                          ? `${location.district}, Ankara`
-                          : "Adres bilgisi bulunamadı.")}
+                      {addressText}
+                    </p>
+
+                    <p className="mt-1 text-xs text-[var(--text-muted)]">
+                      İl: {city || "Bilinmiyor"}
                     </p>
 
                     <p className="mt-1 text-xs text-[var(--text-muted)]">
@@ -430,7 +471,9 @@ export function KurumDetailModal({ kurum, onClose }: Props) {
           {(kurum.sections?.length ?? 0) > 0 && (
             <section className="space-y-3">
               <h3 className="font-semibold text-[var(--text-primary)]">
-                Wikipedia Bölümleri
+                {isAdiyaman
+                  ? "Görev ve Hizmet Bölümleri"
+                  : "Wikipedia Bölümleri"}
               </h3>
 
               {kurum.sections.map((section, index) => (
@@ -466,7 +509,9 @@ export function KurumDetailModal({ kurum, onClose }: Props) {
               "
             >
               <summary className="cursor-pointer text-sm font-semibold text-[var(--text-primary)]">
-                Wikipedia Tam Metni
+                {isAdiyaman
+                  ? "Kurum Hizmetleri ve Görevleri"
+                  : "Wikipedia Tam Metni"}
               </summary>
 
               <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-relaxed text-[var(--text-secondary)]">
@@ -502,7 +547,20 @@ export function KurumDetailModal({ kurum, onClose }: Props) {
                   className={secondaryButton}
                 >
                   <ExternalLink className="h-4 w-4" />
-                  Wikipedia
+
+                  {isAdiyaman ? "Adıyaman Valiliği" : "Wikipedia"}
+                </a>
+              )}
+
+              {serviceStandardsUrl && (
+                <a
+                  href={serviceStandardsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={secondaryButton}
+                >
+                  <FileText className="h-4 w-4" />
+                  Hizmet Standartları (PDF)
                 </a>
               )}
 
@@ -517,11 +575,12 @@ export function KurumDetailModal({ kurum, onClose }: Props) {
               </a>
             </div>
           </section>
-
           <footer className="border-t border-[var(--border-color)] pt-4 text-xs leading-relaxed text-[var(--text-muted)]">
-            Kurum bilgileri Wikipedia, Wikidata ve açık konum kaynaklarından
-            derlenmektedir. Bilgilerin güncelliği için kurumun resmi web
-            sitesini ziyaret ediniz.
+            {isAdiyaman
+              ? "Kurum bilgileri Adıyaman Valiliği ve açık konum kaynaklarından derlenmektedir."
+              : "Kurum bilgileri Wikipedia, Wikidata ve açık konum kaynaklarından derlenmektedir."}{" "}
+            Bilgilerin güncelliği için kurumun resmî web sitesini ziyaret
+            ediniz.
           </footer>
         </div>
       </section>

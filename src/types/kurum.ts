@@ -44,9 +44,12 @@ export interface Kurum {
   infoboxRaw: Record<string, string>;
 }
 
+export type CityFilter = "ankara" | "adiyaman" | "all";
+
 export interface KurumDataset {
   meta: {
     sourceUrl: string;
+    sourceUrls?: string[];
     generatedAt: string;
     totalCount: number;
     categoryCount: number;

@@ -19,24 +19,144 @@ import { ApiDocsBanner } from "@/components/ApiDocsBanner";
 import { KurumFilterBar } from "@/components/KurumFilterBar";
 import { KurumCard } from "@/components/KurumCard";
 import { KurumDetailModal } from "@/components/KurumDetailModal";
+import CitySelector from "@/components/CitySelector";
 
-import type { Kurum, KurumDataset } from "@/types/kurum";
+import type { CityFilter, Kurum, KurumDataset } from "@/types/kurum";
+
+type SingleCity = Exclude<CityFilter, "all">;
+
+const CITY_CONFIG: Record<
+  SingleCity,
+  {
+    name: string;
+    dataUrl: string;
+    sourceUrl: string;
+  }
+> = {
+  ankara: {
+    name: "Ankara",
+    dataUrl: "/data/kurumlar.json",
+    sourceUrl:
+      "https://tr.wikipedia.org/wiki/Kategori:Ankara_ili_merkezli_kamu_kurumlar%C4%B1",
+  },
+
+  adiyaman: {
+    name: "Adıyaman",
+    dataUrl: "/data/adiyaman-kurumlar.json",
+    sourceUrl: "https://www.adiyaman.gov.tr/hizmet-birimleri",
+  },
+};
+
+const CITY_CONTENT: Record<
+  CityFilter,
+  {
+    title: string;
+    description: string;
+    listTitle: string;
+  }
+> = {
+  ankara: {
+    title: "Ankara Kamu Kurumları Rehberi",
+    description:
+      "Ankara merkezli kamu kurumlarını keşfedin. Kurumsal bilgilere, adreslere, konum koordinatlarına ve açık veri servislerine tek bir platform üzerinden ulaşın.",
+    listTitle: "Ankara Kamu Kurumları",
+  },
+
+  adiyaman: {
+    title: "Adıyaman Kamu Kurumları Rehberi",
+    description:
+      "Adıyaman il merkezindeki resmî kamu kurumlarını keşfedin. Kurumsal bilgilere, yöneticilere, adreslere, konum bilgilerine ve açık veri servislerine ulaşın.",
+    listTitle: "Adıyaman İl Merkezi Kamu Kurumları",
+  },
+
+  all: {
+    title: "Ankara ve Adıyaman Kamu Kurumları Rehberi",
+    description:
+      "Ankara ve Adıyaman kamu kurumlarını tek bir platform üzerinden keşfedin. Kurumsal bilgilere, adreslere, yöneticilere ve açık veri servislerine ulaşın.",
+    listTitle: "Tüm Kamu Kurumları",
+  },
+};
+
+async function fetchCityDataset(
+  city: SingleCity,
+  signal: AbortSignal,
+): Promise<KurumDataset> {
+  const config = CITY_CONFIG[city];
+
+  const response = await fetch(config.dataUrl, {
+    signal,
+    cache: "no-store",
+  });
+
+  if (!response.ok) {
+    throw new Error(`${config.name} kurum verileri alınamadı.`);
+  }
+
+  const data: KurumDataset = await response.json();
+
+  if (!Array.isArray(data.kurumlar)) {
+    throw new Error(`${config.name} veri formatı geçersiz.`);
+  }
+
+  return data;
+}
 
 export default function HomePage() {
+  const [selectedCity, setSelectedCity] = useState<CityFilter>("ankara");
+
+  const [cityCounts, setCityCounts] = useState<
+    Partial<Record<CityFilter, number>>
+  >({});
+
   const [kurumlar, setKurumlar] = useState<Kurum[]>([]);
+
   const [loading, setLoading] = useState(true);
+
   const [error, setError] = useState<string | null>(null);
+
   const [generatedAt, setGeneratedAt] = useState("");
+
   const [reloadKey, setReloadKey] = useState(0);
 
   const [query, setQuery] = useState("");
+
   const [selectedCategory, setSelectedCategory] = useState("Tümü");
+
   const [selectedDistrict, setSelectedDistrict] = useState("Tümü");
+
   const [selectedStatus, setSelectedStatus] = useState("Tümü");
 
   const [activeKurum, setActiveKurum] = useState<Kurum | null>(null);
 
+  const cityContent = CITY_CONTENT[selectedCity];
+
+  const apiUrl =
+    selectedCity === "ankara"
+      ? "/api/kurumlar"
+      : `/api/kurumlar?city=${selectedCity}`;
+
+  const selectedSources: SingleCity[] =
+    selectedCity === "all" ? ["ankara", "adiyaman"] : [selectedCity];
+
+  /* İl değiştirme */
+
+  function handleCityChange(city: CityFilter) {
+    if (city === selectedCity) return;
+
+    setLoading(true);
+    setError(null);
+    setKurumlar([]);
+    setGeneratedAt("");
+    setActiveKurum(null);
+
+    setSelectedCategory("Tümü");
+    setSelectedDistrict("Tümü");
+
+    setSelectedCity(city);
+  }
+
   /* Veri yükleme */
+
   useEffect(() => {
     const controller = new AbortController();
 
@@ -45,25 +165,48 @@ export default function HomePage() {
       setError(null);
 
       try {
-        const response = await fetch("/api/kurumlar", {
-          signal: controller.signal,
-          cache: "no-store",
-        });
+        const cities: SingleCity[] =
+          selectedCity === "all" ? ["ankara", "adiyaman"] : [selectedCity];
 
-        if (!response.ok) {
-          throw new Error("Kurum verileri alınamadı.");
-        }
-
-        const data: KurumDataset = await response.json();
-
-        if (!Array.isArray(data.kurumlar)) {
-          throw new Error("Veri formatı geçersiz.");
-        }
+        const datasets = await Promise.all(
+          cities.map(async (city) => ({
+            city,
+            dataset: await fetchCityDataset(city, controller.signal),
+          })),
+        );
 
         if (controller.signal.aborted) return;
 
-        setKurumlar(data.kurumlar);
-        setGeneratedAt(data.meta?.generatedAt ?? "");
+        const mergedKurumlar = datasets.flatMap(
+          ({ dataset }) => dataset.kurumlar,
+        );
+
+        const latestGeneratedAt =
+          datasets
+            .map(({ dataset }) => dataset.meta?.generatedAt ?? "")
+            .filter(Boolean)
+            .sort()
+            .pop() ?? "";
+
+        setKurumlar(mergedKurumlar);
+        setGeneratedAt(latestGeneratedAt);
+
+        setCityCounts((previous) => {
+          const next = { ...previous };
+
+          datasets.forEach(({ city, dataset }) => {
+            next[city] = dataset.kurumlar.length;
+          });
+
+          if (
+            typeof next.ankara === "number" &&
+            typeof next.adiyaman === "number"
+          ) {
+            next.all = next.ankara + next.adiyaman;
+          }
+
+          return next;
+        });
       } catch (error) {
         if (controller.signal.aborted) return;
 
@@ -82,9 +225,10 @@ export default function HomePage() {
     void loadData();
 
     return () => controller.abort();
-  }, [reloadKey]);
+  }, [selectedCity, reloadKey]);
 
   /* Kategoriler */
+
   const categories = useMemo(
     () =>
       Array.from(new Set(kurumlar.map((item) => item.category))).sort((a, b) =>
@@ -94,6 +238,7 @@ export default function HomePage() {
   );
 
   /* İlçeler */
+
   const districts = useMemo(
     () =>
       Array.from(
@@ -107,6 +252,7 @@ export default function HomePage() {
   );
 
   /* İstatistikler */
+
   const stats = useMemo(
     () => ({
       total: kurumlar.length,
@@ -123,6 +269,7 @@ export default function HomePage() {
   );
 
   /* Filtreleme */
+
   const filtered = useMemo(() => {
     const searchQuery = query.trim().toLocaleLowerCase("tr-TR");
 
@@ -150,6 +297,8 @@ export default function HomePage() {
           item.category,
           item.location?.address,
           item.location?.district,
+          item.location?.city,
+          item.leader,
         ]
           .filter(Boolean)
           .join(" ")
@@ -162,12 +311,19 @@ export default function HomePage() {
     });
   }, [kurumlar, query, selectedCategory, selectedDistrict, selectedStatus]);
 
-  const clearFilters = () => {
+  function clearFilters() {
     setQuery("");
     setSelectedCategory("Tümü");
     setSelectedDistrict("Tümü");
     setSelectedStatus("Tümü");
-  };
+  }
+
+  function reloadData() {
+    setLoading(true);
+    setError(null);
+    setActiveKurum(null);
+    setReloadKey((value) => value + 1);
+  }
 
   const statsItems = [
     {
@@ -201,10 +357,22 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)]">
-      <Navbar totalCount={stats.total} />
+      <Navbar
+        totalCount={loading || error ? null : stats.total}
+        selectedCity={selectedCity}
+      />
 
       <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+        {/* İL SEÇİCİ */}
+
+        <CitySelector
+          selectedCity={selectedCity}
+          onCityChange={handleCityChange}
+          counts={cityCounts}
+        />
+
         {/* HERO ALANI */}
+
         <section
           className="
             relative overflow-hidden rounded-3xl
@@ -234,7 +402,7 @@ export default function HomePage() {
                 sm:text-4xl lg:text-5xl
               "
             >
-              Ankara Kamu Kurumları Rehberi
+              {cityContent.title}
             </h1>
 
             <p
@@ -245,9 +413,7 @@ export default function HomePage() {
                 sm:text-base
               "
             >
-              Ankara merkezli kamu kurumlarını keşfedin. Kurumsal bilgilere,
-              adreslere, konum koordinatlarına ve açık veri servislerine tek bir
-              platform üzerinden ulaşın.
+              {cityContent.description}
             </p>
 
             <a
@@ -279,6 +445,7 @@ export default function HomePage() {
         </section>
 
         {/* İSTATİSTİK KARTLARI */}
+
         <section
           aria-label="Kurum istatistikleri"
           className="grid grid-cols-2 gap-3 lg:grid-cols-4"
@@ -287,20 +454,20 @@ export default function HomePage() {
             <article
               key={label}
               className="
-                rounded-2xl border
-                border-[var(--border-color)]
-                bg-[var(--bg-card)]
-                p-4 sm:p-5
-              "
+                  rounded-2xl border
+                  border-[var(--border-color)]
+                  bg-[var(--bg-card)]
+                  p-4 sm:p-5
+                "
             >
               <div className="flex items-center justify-between gap-2">
                 <div
                   className="
-                    flex h-10 w-10 items-center
-                    justify-center rounded-xl
-                    bg-[var(--bg-elevated)]
-                    text-[var(--text-primary)]
-                  "
+                      flex h-10 w-10 items-center
+                      justify-center rounded-xl
+                      bg-[var(--bg-elevated)]
+                      text-[var(--text-primary)]
+                    "
                 >
                   <Icon className="h-5 w-5" />
                 </div>
@@ -317,7 +484,34 @@ export default function HomePage() {
           ))}
         </section>
 
+        {/* ADIYAMAN KAPSAM BİLGİSİ */}
+
+        {selectedCity !== "ankara" && (
+          <div
+            className="
+              flex items-start gap-3
+              rounded-2xl border
+              border-[var(--border-color)]
+              bg-[var(--bg-card)]
+              p-4
+            "
+          >
+            <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-[var(--text-muted)]" />
+
+            <div>
+              <p className="text-sm font-semibold">Adıyaman veri kapsamı</p>
+
+              <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm">
+                Adıyaman veri seti şu anda il merkezindeki resmî hizmet
+                birimlerini kapsamaktadır. İlçe kurumları henüz veri setine
+                dahil değildir.
+              </p>
+            </div>
+          </div>
+        )}
+
         {/* ARAMA VE FİLTRELEME */}
+
         <KurumFilterBar
           query={query}
           onQueryChange={setQuery}
@@ -332,14 +526,18 @@ export default function HomePage() {
         />
 
         {/* KURUM LİSTESİ */}
+
         <section id="kurum-listesi" className="scroll-mt-28 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-xl font-bold text-[var(--text-primary)]">
-                Kamu Kurumları
+                {cityContent.listTitle}
               </h2>
 
-              <p className="mt-1 text-sm text-[var(--text-muted)]">
+              <p
+                aria-live="polite"
+                className="mt-1 text-sm text-[var(--text-muted)]"
+              >
                 {loading
                   ? "Veriler yükleniyor..."
                   : error
@@ -350,7 +548,7 @@ export default function HomePage() {
 
             <button
               type="button"
-              onClick={() => setReloadKey((value) => value + 1)}
+              onClick={reloadData}
               disabled={loading}
               className="
                 inline-flex min-h-10
@@ -370,7 +568,8 @@ export default function HomePage() {
             </button>
           </div>
 
-          {/* Yükleniyor */}
+          {/* YÜKLENİYOR */}
+
           {loading ? (
             <div
               className="
@@ -388,8 +587,9 @@ export default function HomePage() {
                 Kurum verileri yükleniyor...
               </p>
             </div>
-          ) : /* Hata durumu */
-          error ? (
+          ) : error ? (
+            /* HATA DURUMU */
+
             <div
               role="alert"
               className="
@@ -409,7 +609,7 @@ export default function HomePage() {
 
               <button
                 type="button"
-                onClick={() => setReloadKey((value) => value + 1)}
+                onClick={reloadData}
                 className="
                   mt-2 rounded-xl
                   bg-[var(--accent-primary)]
@@ -420,8 +620,9 @@ export default function HomePage() {
                 Tekrar Dene
               </button>
             </div>
-          ) : /* Bot verisi henüz hazır değil */
-          kurumlar.length === 0 ? (
+          ) : kurumlar.length === 0 ? (
+            /* VERİ BULUNAMADI */
+
             <div
               className="
                 flex min-h-64 flex-col
@@ -443,8 +644,9 @@ export default function HomePage() {
                 listelenecektir.
               </p>
             </div>
-          ) : /* Arama sonucu bulunamadı */
-          filtered.length === 0 ? (
+          ) : filtered.length === 0 ? (
+            /* FİLTRE SONUCU BULUNAMADI */
+
             <div
               className="
                 flex min-h-64 flex-col
@@ -477,13 +679,15 @@ export default function HomePage() {
               </button>
             </div>
           ) : (
-            /* Kurum kartları */
+            /* KURUM KARTLARI */
+
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {filtered.map((kurum) => (
                 <KurumCard
-                  key={kurum.id}
+                  key={`${kurum.location?.city}-${kurum.id}`}
                   kurum={kurum}
                   onSelect={setActiveKurum}
+                  showCityBadge={selectedCity === "all"}
                 />
               ))}
             </div>
@@ -491,10 +695,12 @@ export default function HomePage() {
         </section>
 
         {/* GELİŞTİRİCİ API */}
+
         <ApiDocsBanner />
       </main>
 
       {/* FOOTER */}
+
       <footer
         className="
           mt-8 border-t
@@ -508,14 +714,15 @@ export default function HomePage() {
           </p>
 
           <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-            Ankara Kamu Kurumları Açık Veri Platformu. Veriler Wikipedia,
-            Wikidata ve OpenStreetMap kaynaklarından derlenmektedir. Resmi bir
-            kamu kurumu sitesi değildir.
+            Ankara ve Adıyaman Kamu Kurumları Açık Veri Platformu. Veriler
+            Wikipedia, Wikidata, OpenStreetMap ve Adıyaman Valiliği
+            kaynaklarından derlenmektedir. Resmî bir kamu kurumu sitesi
+            değildir.
           </p>
 
           <div className="flex flex-wrap gap-4 text-xs text-[var(--text-muted)]">
             <a
-              href="/api/kurumlar"
+              href={apiUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="hover:text-[var(--text-primary)]"
@@ -523,28 +730,37 @@ export default function HomePage() {
               REST API
             </a>
 
-            <a
-              href="/data/kurumlar.json"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-[var(--text-primary)]"
-            >
-              JSON Veri
-            </a>
+            {selectedSources.map((city) => (
+              <a
+                key={`${city}-json`}
+                href={CITY_CONFIG[city].dataUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-[var(--text-primary)]"
+              >
+                {CITY_CONFIG[city].name} JSON
+              </a>
+            ))}
 
-            <a
-              href="https://tr.wikipedia.org/wiki/Kategori:Ankara_ili_merkezli_kamu_kurumlar%C4%B1"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-[var(--text-primary)]"
-            >
-              Veri Kaynağı
-            </a>
+            {selectedSources.map((city) => (
+              <a
+                key={`${city}-source`}
+                href={CITY_CONFIG[city].sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-[var(--text-primary)]"
+              >
+                {CITY_CONFIG[city].name} Veri Kaynağı
+              </a>
+            ))}
           </div>
 
-          {formattedDate && (
+          {formattedDate && !loading && !error && (
             <p className="text-xs text-[var(--text-muted)]">
-              Son veri güncellemesi: {formattedDate}
+              {selectedCity === "all"
+                ? "En son veri seti güncellemesi"
+                : "Son veri güncellemesi"}
+              : {formattedDate}
             </p>
           )}
 
@@ -555,6 +771,7 @@ export default function HomePage() {
       </footer>
 
       {/* KURUM DETAY MODALI */}
+
       <KurumDetailModal
         kurum={activeKurum}
         onClose={() => setActiveKurum(null)}
